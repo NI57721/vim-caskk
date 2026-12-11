@@ -861,6 +861,9 @@ A UTF-8 SKK dictionary of tagged verbs and adjectives is available from [skk-ver
 
 ## Changelog
 
+- v1.0.1 (2026-12-11)
+  - Fixed the mode popup position after deleting text or moving the cursor in Insert mode.
+  - Fixed popups remaining visible after disabling Caskk on the command line.
 - v1.0.0 (2026-11-27) — Initial release
 
 
