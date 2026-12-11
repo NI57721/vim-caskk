@@ -170,7 +170,8 @@ export def Disable()
   if !active
     return
   endif
-  if IsTarget() && current isnot null_object
+  const on_commandline = IsTarget() && current isnot null_object
+  if on_commandline
     Commit()
   endif
   active = false
@@ -181,6 +182,11 @@ export def Disable()
   for lhs in keys(saved)
     RestoreMapping(lhs)
   endfor
+  if on_commandline
+    # Redraw after the toggle mapping returns so <silent> also lets Vim
+    # repaint the command line along with the closed popups.
+    feedkeys("\<Cmd>redraw\<CR>", 'in')
+  endif
 enddef
 
 export def Enable(definition: scheme.CompiledScheme)

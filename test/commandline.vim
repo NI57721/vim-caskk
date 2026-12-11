@@ -397,6 +397,8 @@ suite.typed_text_remains_visible_on_the_terminal = (): void => {
     'C.Config({mode_popup_time: 0, dictionaries: [' .. string({path: dictionary, encoding: 'utf-8'}) .. '], candidate_select_keys: ["1", "界"], mappings: {"\<Space>": "NextCandidate", p: "TogglePin"}})',
     "C.RegisterInputScheme({name: 'visible', consonants: {k: 'k'}, combinations: {a: 'a'}})",
     "cnoremap <F2> <ScriptCmd>C.Enable('visible')<CR>",
+    "cnoremap <silent> <C-J> <ScriptCmd>C.Toggle('visible')<CR>",
+    'cmap <F7> <C-J>',
     'cnoremap <F5> <Cmd>call setcmdline(repeat("あ", 49))<CR>',
     'autocmd VimResized * writefile([&lines .. "x" .. &columns], ' .. string(ready) .. ')',
     'writefile(["ready"], ' .. string(ready) .. ')',
@@ -410,7 +412,26 @@ suite.typed_text_remains_visible_on_the_terminal = (): void => {
         break
       endif
     endfor
-    term_sendkeys(terminal, ":\<F2>K")
+    term_sendkeys(terminal, ":\<F7>Ka")
+    term_wait(terminal, 100)
+    const active_screen = join(mapnew(range(1, 7), (_, row) => term_getline(terminal, row)), "\n")
+    assert.match(active_screen, '▽あ')
+    term_sendkeys(terminal, "\<F7>")
+    term_wait(terminal, 100)
+    const inactive_screen = join(mapnew(range(1, 7), (_, row) => term_getline(terminal, row)), "\n")
+    assert.equals(stridx(inactive_screen, '▽あ'), -1)
+    assert.equals(trim(term_getline(terminal, 8)), ':か')
+
+    term_sendkeys(terminal, "\<C-C>:\<F7>Ka ")
+    term_wait(terminal, 100)
+    assert.match(term_getline(terminal, 6), '1 蚊')
+    term_sendkeys(terminal, "\<F7>")
+    term_wait(terminal, 100)
+    assert.equals(stridx(term_getline(terminal, 6), '1 蚊'), -1)
+    assert.equals(stridx(term_getline(terminal, 7), '界 家'), -1)
+    assert.equals(trim(term_getline(terminal, 8)), ':蚊')
+
+    term_sendkeys(terminal, "\<C-C>:\<F2>K")
     term_wait(terminal, 100)
     assert.equals(trim(term_getline(terminal, 8)), ':k')
     term_sendkeys(terminal, 'a')
