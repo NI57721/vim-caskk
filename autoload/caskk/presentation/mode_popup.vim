@@ -30,6 +30,13 @@ export class View
     this.Show(mode, state, true)
   enddef
 
+  def MoveToCursor()
+    if this._window != 0 && !empty(popup_getpos(this._window))
+      const cursor_position = screenpos(win_getid(), line('.'), col('.'))
+      popup_move(this._window, {line: cursor_position.row + 1, col: cursor_position.col})
+    endif
+  enddef
+
   def Show(mode: string, state: string = '', commandline: bool = false, screen_anchor: list<number> = [])
     this.Close()
     if !configuration.GetModePopup()
@@ -47,14 +54,12 @@ export class View
       pos: 'topleft', posinvert: true,
       # Candidate lists and confirmations use Vim's default zindex of 50.
       zindex: 49,
-      padding: [0, 1, 0, 1], highlight: 'Pmenu', moved: [0, 0, 0],
+      padding: [0, 1, 0, 1], highlight: 'Pmenu',
     }
     if !empty(screen_anchor)
       position.line = screen_anchor[0]
       position.col = screen_anchor[1]
-    endif
-    if commandline
-      remove(position, 'moved')
+      position.moved = [0, 0, 0]
     endif
     const timeout = configuration.GetModePopupTime()
     if timeout == 0

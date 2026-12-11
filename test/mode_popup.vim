@@ -130,6 +130,62 @@ suite.mode_popup_returns_after_native_delete = (): void => {
   assert.equals(captures, [[['あ']]])
 }
 
+def ModeLabelOffset(terminal: number, row: number): number
+  const text = term_getline(terminal, row)
+  const index = stridx(text, 'あ')
+  return index < 0 ? -1 : strdisplaywidth(strpart(text, 0, index))
+enddef
+
+suite.mode_popup_follows_native_deletion_and_motion_in_a_terminal = (): void => {
+  const script = tempname() .. '.vim'
+  const ready = tempname()
+  defer delete(script)
+  defer delete(ready)
+  writefile([
+    'vim9script',
+    'set rtp^=' .. escape(getcwd(), ' ,'),
+    "import autoload 'caskk.vim' as C",
+    "C.RegisterInputScheme({name: 'visible', consonants: {k: 'k'}, combinations: {a: 'a'}})",
+    'C.Config({mode_popup_time: 0})',
+    "C.Enable('visible')",
+    "setline(1, ['前後', '前後'])",
+    'writefile(["ready"], ' .. string(ready) .. ')',
+  ], script)
+  const terminal = term_start([v:progpath, '-Nu', 'NONE', '-i', 'NONE', '-n', '-N', '-S', script],
+    {hidden: true, term_rows: 12, term_cols: 50})
+  try
+    for _ in range(100)
+      term_wait(terminal, 10)
+      if filereadable(ready)
+        break
+      endif
+    endfor
+    assert.equals(filereadable(ready), true)
+    term_sendkeys(terminal, 'aka.')
+    term_wait(terminal, 100)
+    assert.equals(ModeLabelOffset(terminal, 2), 6)
+    term_sendkeys(terminal, "\<C-U>")
+    term_wait(terminal, 100)
+    assert.equals(trim(term_getline(terminal, 1)), '前後')
+    assert.equals(ModeLabelOffset(terminal, 2), 3)
+
+    term_sendkeys(terminal, 'aka')
+    term_wait(terminal, 100)
+    assert.equals(ModeLabelOffset(terminal, 2), 7)
+    term_sendkeys(terminal, "\<C-W>")
+    term_wait(terminal, 100)
+    assert.equals(trim(term_getline(terminal, 1)), '前後')
+    assert.equals(ModeLabelOffset(terminal, 2), 3)
+    term_sendkeys(terminal, "\<C-G>j")
+    term_wait(terminal, 100)
+    assert.equals(trim(term_getline(terminal, 2)), '前後')
+    assert.equals(ModeLabelOffset(terminal, 3), 3)
+  finally
+    job_stop(term_getjob(terminal), 'kill')
+    execute 'silent! bwipeout! ' .. terminal
+  endtry
+}
+
 suite.mode_popup_returns_after_native_cursor_motion = (): void => {
   Setup({mode_popup_time: 0})
   defer Cleanup()

@@ -305,6 +305,7 @@ export class Binding
       this._SyncCandidateMappings()
       execute 'autocmd caskk_input InsertEnter <buffer=' .. this._buffer .. '> OnInsertEnter(' .. this._buffer .. ')'
       execute 'autocmd caskk_input InsertCharPre <buffer=' .. this._buffer .. '> BeforeCharacter(' .. this._buffer .. ')'
+      execute 'autocmd caskk_input CursorMovedI,TextChangedI,TextChangedP <buffer=' .. this._buffer .. '> MoveModePopup(' .. this._buffer .. ')'
       execute 'autocmd caskk_input InsertLeave <buffer=' .. this._buffer .. '> Leave(' .. this._buffer .. ')'
       execute 'autocmd caskk_input BufLeave,WinLeave <buffer=' .. this._buffer .. '> Leave(' .. this._buffer .. ', true)'
       execute 'autocmd caskk_input BufWipeout <buffer=' .. this._buffer .. '> Forget(' .. this._buffer .. ')'
@@ -502,6 +503,12 @@ export class Binding
     this._input_mode = mode
     this._mode_marker = marker
     this._mode_view.Show(mode, marker)
+  enddef
+
+  def MoveModePopup()
+    if this._editor isnot null_object && this._inline_editor is null_object
+      this._mode_view.MoveToCursor()
+    endif
   enddef
 
   def _AbandonExternallyChangedEditor(): bool
@@ -2072,6 +2079,12 @@ enddef
 
 export def IsEnabled(): bool
   return has_key(bindings, string(bufnr('%'))) && bindings[string(bufnr('%'))].IsEnabled()
+enddef
+
+def MoveModePopup(number: number)
+  if has_key(bindings, string(number))
+    bindings[string(number)].MoveModePopup()
+  endif
 enddef
 
 def Leave(number: number, leaving_window: bool = false)
