@@ -1582,6 +1582,12 @@ export class Binding
     endif
   enddef
 
+  def RestoreInputMode(previous: Binding)
+    if this._persist_input_mode && previous._persist_input_mode
+      this._input_mode = previous._input_mode
+    endif
+  enddef
+
   def GetReconversionHistory(): reconversion.History
     return this._reconversion_history
   enddef
@@ -2026,6 +2032,9 @@ export def Enable(Initialize: func(), compiled: scheme.CompiledScheme, sticky_ke
     const current = Binding.new(compiled, sticky_key, entries, preferences, actions, '', registration_auto,
       small_tsu_okuri_as_t, keyboard_layout, keyboard_layout_overrides, persist_input_mode,
       register_mode_conversions, dictionary_index, history, keep_preedit_on_backspace, affix_key)
+    if previous_owner isnot null_object
+      current.RestoreInputMode(previous_owner)
+    endif
     current.Observe(() => current.EnablePublic(Initialize))
   endif
 enddef

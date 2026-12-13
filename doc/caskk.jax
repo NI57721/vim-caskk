@@ -389,7 +389,8 @@ undo_revert_to_reading                     *caskk-config-undo-revert-to-reading*
 
 persist_input_mode                             *caskk-config-persist-input-mode*
     型: 真偽値, 既定値: false
-    同じバッファで挿入モードを出入りしても入力モードを維持します。
+    同じバッファで挿入モードを出入りしたり、Caskk をオフにしてからオンに
+    したりしても入力モードを維持します。
 
 registration_auto                               *caskk-config-registration-auto*
     型: 真偽値, 既定値: true

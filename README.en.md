@@ -434,7 +434,7 @@ Adds an undo step that restores the reading before removing it.
 ### `persist_input_mode`
 
 Type **boolean**, default `false`  
-Keeps the input mode when leaving and re-entering Insert mode in the same buffer.
+Keeps the input mode across Insert mode sessions and when you turn Caskk off and back on in the same buffer.
 
 
 ### `registration_auto`

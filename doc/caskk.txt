@@ -395,8 +395,8 @@ undo_revert_to_reading                     *caskk-config-undo-revert-to-reading*
 
 persist_input_mode                             *caskk-config-persist-input-mode*
     Type: boolean, default: false
-    Keeps the input mode when leaving and re-entering Insert mode in the same
-    buffer.
+    Keeps the input mode across Insert mode sessions and when you turn Caskk
+    off and back on in the same buffer.
 
 registration_auto                               *caskk-config-registration-auto*
     Type: boolean, default: true

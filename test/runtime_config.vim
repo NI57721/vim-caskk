@@ -422,6 +422,23 @@ suite.input_mode_resets_on_insertleave_by_default_and_can_be_preserved = (): voi
   endfor
 }
 
+suite.input_mode_persists_across_toggle_only_when_configured = (): void => {
+  const context = Setup()
+  defer Cleanup(context)
+  for [persist, expected] in [[true, 'カ'], [false, 'か']]
+    Caskk.Config({persist_input_mode: persist, mappings: {"\<F1>": 'KatakanaMode'}})
+    Caskk.Enable('configured')
+    feedkeys("a\<F1>ka\<Esc>", "xt")
+    Caskk.Toggle('configured')
+    Caskk.Toggle('configured')
+    feedkeys("aka\<Esc>", "xt")
+    assert.equals(getline(1), '前カ' .. expected .. '後')
+    Caskk.Disable()
+    setline(1, '前後')
+    cursor(1, 1)
+  endfor
+}
+
 suite.config_copies_mappings_and_omitted_input_fields_reset_to_defaults = (): void => {
   const context = Setup()
   defer Cleanup(context)
