@@ -689,3 +689,17 @@ suite.affix_keys_work_in_commandline_input = (): void => {
     assert.equals(captured, candidate)
   endfor
 }
+
+var status: dict<any> = {}
+
+def CaptureStatus()
+  status = Caskk.GetStatus()
+enddef
+
+suite.status_uses_commandline_session = (): void => {
+  Setup()
+  defer Cleanup()
+  cnoremap <F3> <ScriptCmd>CaptureStatus()<CR>
+  feedkeys(":\<F2>\<F4>Ka\<F3>\<C-C>", 'xt')
+  assert.equals(status, {enabled: true, input_mode: 'Katakana', state: 'Preedit'})
+}

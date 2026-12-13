@@ -271,6 +271,25 @@ Caskkでの入力の有効・無効を切り替えます。
 Caskkでの入力が有効かどうかを返します。
 
 
+### `Caskk.GetStatus()` → `dict<any>`
+
+現在のバッファの入力状態を新しい辞書で返します。コマンドライン入力中はコマンドラインの入力状態を返します。返された辞書を変更してもCaskkには影響しません。
+
+- `enabled`（`bool`）はCaskkでの入力が有効かどうかを示します。
+- `input_mode`（`string`）は入力モードを示します。
+  - `'Hiragana'` — ひらがな入力（か）
+  - `'Katakana'` — 全角カタカナ入力（カ）
+  - `'HalfwidthKatakana'` — 半角カタカナ入力（ｶ）
+  - `'FullwidthAlphanumeric'` — 全角英数字入力（Ａ１）
+  - `'Abbreviation'` — abbreviationモード入力（a1）
+- `state`（`string`）は変換状態を示します。
+  - `'Direct'` — 変換せずに直接入力する状態
+  - `'Preedit'` — 変換する読みを編集中
+  - `'Candidate'` — 変換候補を選択中
+
+Caskkが無効なときは`input_mode`と`state`が空文字列になります。挿入モード以外でCaskkが有効な場合、`input_mode`にはバッファに保持された入力モード、`state`には`'Direct'`が入ります。インライン辞書登録中は、`input_mode`と`state`が登録欄の入力モードと状態を示します。
+
+
 ### `Caskk.Reconvert()` → `bool`
 
 ノーマルモードで、カーソル位置に重なる直近に変換した単語を再変換します。再変換が始まると`true`を返します。

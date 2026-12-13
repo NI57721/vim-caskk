@@ -726,6 +726,11 @@ export class Session
     endif
   enddef
 
+  def GetStatus(): dict<any>
+    const phase = this.InCandidate() ? 'Candidate' : this._state.in_preedit ? 'Preedit' : 'Direct'
+    return {enabled: true, input_mode: this.GetInputMode(), state: phase}
+  enddef
+
   def GetInputMode(): string
     return this._input_mode
   enddef

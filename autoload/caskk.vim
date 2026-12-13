@@ -127,6 +127,13 @@ export def Toggle(name: string)
   endif
 enddef
 
+export def GetStatus(): dict<any>
+  if !IsEnabled()
+    return {enabled: false, input_mode: '', state: ''}
+  endif
+  return getcmdtype() != '' ? commandline.GetStatus() : binding.GetStatus()
+enddef
+
 export def IsEnabled(): bool
   return getcmdtype() != '' ? commandline.IsEnabled() : binding.IsEnabled()
 enddef

@@ -271,6 +271,25 @@ Toggles Caskk input.
 Reports whether Caskk input is enabled.
 
 
+### `Caskk.GetStatus()` → `dict<any>`
+
+Returns the current buffer's input status in a new dictionary. During command-line input, it returns the status of the command line. Changing the dictionary does not affect Caskk.
+
+- `enabled` (`bool`) indicates whether Caskk is enabled.
+- `input_mode` (`string`) indicates the input mode.
+  - `'Hiragana'` — Hiragana (か)
+  - `'Katakana'` — Fullwidth katakana (カ)
+  - `'HalfwidthKatakana'` — Halfwidth katakana (ｶ)
+  - `'FullwidthAlphanumeric'` — Fullwidth letters and digits (Ａ１)
+  - `'Abbreviation'` — Abbreviation mode (a1)
+- `state` (`string`) indicates the conversion state.
+  - `'Direct'` — Direct input without conversion
+  - `'Preedit'` — Editing a reading for conversion
+  - `'Candidate'` — Selecting a conversion candidate
+
+When Caskk is disabled, `input_mode` and `state` are empty strings. Outside Insert mode, an enabled buffer reports its retained input mode and `'Direct'`. During inline dictionary registration, `input_mode` and `state` describe the registration editor.
+
+
 ### `Caskk.Reconvert()` → `bool`
 
 In Normal mode, reopens a recent conversion whose text overlaps the cursor. Returns `true` when reconversion starts.

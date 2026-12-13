@@ -1643,6 +1643,14 @@ export class Binding
     this._CloseInlineInput()
   enddef
 
+  def GetStatus(): dict<any>
+    const current = this._CandidateSession()
+    if current is null_object
+      return {enabled: true, input_mode: this._input_mode, state: 'Direct'}
+    endif
+    return current.GetStatus()
+  enddef
+
   def IsEnabled(): bool
     return this._enabled && !this._disable_after_registration
   enddef
@@ -2084,6 +2092,10 @@ export def DisableAll()
       execute 'noautocmd keepalt hide buffer ' .. original_buffer
     endif
   endtry
+enddef
+
+export def GetStatus(): dict<any>
+  return bindings[string(bufnr('%'))].GetStatus()
 enddef
 
 export def IsEnabled(): bool

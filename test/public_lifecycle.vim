@@ -133,10 +133,12 @@ suite.enable_state_is_buffer_local_and_wipeout_releases_it = (): void => {
   setline(1, '前後')
   try
     assert.equals(Caskk.IsEnabled(), false)
+    assert.equals(Caskk.GetStatus(), {enabled: false, input_mode: '', state: ''})
     Caskk.Enable('lifecycle')
     Caskk.Disable()
     execute 'noautocmd keepalt hide buffer ' .. first[1]
     assert.equals(Caskk.IsEnabled(), true)
+    assert.equals(Caskk.GetStatus(), {enabled: true, input_mode: 'Hiragana', state: 'Direct'})
     feedkeys("aka\<Esc>", 'xt')
     assert.equals(getline(1), '前か後')
   finally
@@ -217,4 +219,40 @@ suite.builtin_azik_routes_extended_keys_in_insert_mode = (): void => {
   defer DisableCurrent()
   feedkeys("aKz;kp:\<Esc>", 'xt')
   assert.equals(getline(1), '前かんっこうー後')
+}
+
+suite.status_tracks_buffer_lifecycle_and_returns_independent_copies = (): void => {
+  const context = Setup()
+  defer Cleanup(context)
+  const disabled = {enabled: false, input_mode: '', state: ''}
+  assert.equals(Caskk.GetStatus(), disabled)
+  Caskk.Enable('lifecycle')
+  var status = Caskk.GetStatus()
+  assert.equals(status, {enabled: true, input_mode: 'Hiragana', state: 'Direct'})
+  status.input_mode = 'Katakana'
+  assert.equals(Caskk.GetStatus().input_mode, 'Hiragana')
+  Caskk.Disable()
+  assert.equals(Caskk.GetStatus(), disabled)
+}
+
+var modes: list<string> = []
+
+def CaptureMode()
+  modes->add(Caskk.GetStatus().input_mode)
+enddef
+
+suite.status_reports_current_and_retained_modes = (): void => {
+  const context = Setup()
+  defer Cleanup(context)
+  defer Caskk.Config({})
+  Caskk.Config({persist_input_mode: true, mappings: {"\<F1>": 'KatakanaMode',
+    "\<F2>": 'HalfwidthKatakanaMode', "\<F3>": 'FullwidthAlphanumericMode',
+    "\<F4>": 'AbbreviationMode'}})
+  inoremap <buffer> <F8> <ScriptCmd>CaptureMode()<CR>
+  Caskk.Enable('lifecycle')
+  modes = []
+  feedkeys("a\<F1>\<F8>\<Esc>", 'xt')
+  assert.equals(Caskk.GetStatus(), {enabled: true, input_mode: 'Katakana', state: 'Direct'})
+  feedkeys("a\<F2>\<F8>\<F3>\<F8>\<F4>\<F8>\<Esc>", 'xt')
+  assert.equals(modes, ['Katakana', 'HalfwidthKatakana', 'FullwidthAlphanumeric', 'Abbreviation'])
 }

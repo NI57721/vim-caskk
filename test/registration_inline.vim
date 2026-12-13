@@ -626,3 +626,26 @@ suite.affix_keys_convert_inside_inline_registration = (): void => {
   feedkeys("aKas\<F6>;;kas1\<CR>\<Esc>", 'xt')
   assert.equals(getline(1), '前化後')
 }
+
+var states: list<string> = []
+
+def g:CaskkTestCaptureState()
+  states->add(Caskk.GetStatus().state)
+enddef
+
+suite.status_follows_conversion = (): void => {
+  const context = Setup(false, true, {p: 'PreviousCandidate', x: 'Commit'})
+  defer Cleanup(context)
+  inoremap <buffer> <F8> <ScriptCmd>g:CaskkTestCaptureState()<CR>
+  states = []
+  feedkeys("a\<F8>Ka\<F8>s\<F8>p\<F8>sx\<F8>\<Esc>", 'xt')
+  assert.equals(states, ['Direct', 'Preedit', 'Candidate', 'Preedit', 'Direct'])
+}
+
+suite.status_follows_inline_registration = (): void => {
+  const context = Setup()
+  defer Cleanup(context)
+  states = []
+  feedkeys("aKas\<F6>\<Cmd>call CaskkTestCaptureState()\<CR>Ka\<Cmd>call CaskkTestCaptureState()\<CR>\<Esc>", 'xt')
+  assert.equals(states, ['Direct', 'Preedit'])
+}

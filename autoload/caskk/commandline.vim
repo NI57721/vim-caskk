@@ -32,6 +32,10 @@ export def IsTarget(): bool
   return index([':', '/', '?'], getcmdtype()) >= 0 && depth <= 1 && getcmdwintype() == ''
 enddef
 
+export def GetStatus(): dict<any>
+  return current.GetStatus()
+enddef
+
 export def IsEnabled(): bool
   return active && IsTarget()
 enddef
