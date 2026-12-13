@@ -880,6 +880,9 @@ A UTF-8 SKK dictionary of tagged verbs and adjectives is available from [skk-ver
 
 ## Changelog
 
+- v1.0.2 (2026-12-13)
+  - Added `Caskk.GetStatus()` to report whether Caskk is enabled, the current input mode, and the conversion state.
+  - When `persist_input_mode` is `true`, Caskk now retains the input mode when you turn it off and back on in the same buffer.
 - v1.0.1 (2026-12-11)
   - Fixed the mode popup position after deleting text or moving the cursor in Insert mode.
   - Fixed popups remaining visible after disabling Caskk on the command line.
