@@ -237,6 +237,10 @@ suite.status_tracks_buffer_lifecycle_and_returns_independent_copies = (): void =
 
 var modes: list<string> = []
 
+def ResetConfig()
+  Caskk.Config({})
+enddef
+
 def CaptureMode()
   modes->add(Caskk.GetStatus().input_mode)
 enddef
@@ -244,7 +248,7 @@ enddef
 suite.status_reports_current_and_retained_modes = (): void => {
   const context = Setup()
   defer Cleanup(context)
-  defer Caskk.Config({})
+  defer ResetConfig()
   Caskk.Config({persist_input_mode: true, mappings: {"\<F1>": 'KatakanaMode',
     "\<F2>": 'HalfwidthKatakanaMode', "\<F3>": 'FullwidthAlphanumericMode',
     "\<F4>": 'AbbreviationMode'}})
